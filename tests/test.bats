@@ -147,7 +147,9 @@ teardown() {
   echo "# ddev add-on get ${DIR} with Drupal project ${PROJNAME} in ${TESTDIR} ($(pwd))" >&3
 
   # Setup a Drupal project
-  run ddev config --project-type=drupal12 --docroot=web
+  run ddev config --project-type=drupal12 --php-version=8.5 --docroot=web
+  assert_success
+  run ddev restart
   assert_success
   run ddev composer create-project drupal/recommended-project
   assert_success
