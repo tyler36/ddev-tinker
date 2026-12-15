@@ -142,16 +142,24 @@ teardown() {
   validate_tinker
 }
 
-@test "Drupal project type" {
+@test "Drupal 12 project type" {
   set -eu -o pipefail
   echo "# ddev add-on get ${DIR} with Drupal project ${PROJNAME} in ${TESTDIR} ($(pwd))" >&3
 
   # Setup a Drupal project
-  run ddev config --project-type=drupal --docroot=web --create-docroot
+  run ddev config --project-type=drupal12 --php-version=8.5 --docroot=web
+  assert_success
+  run ddev restart
   assert_success
   run ddev composer create-project drupal/recommended-project
   assert_success
-  run ddev composer require drush/drush
+  ## Drush 15 no longer provides `drush site:install`, and Drupal core's `dr install` doesn't run in a project
+  ## that already has `settings.php`. So this test uses the development branch of Drush 14, which supports
+  ## Drupal 12. It needs `minimum-stability: dev`, and `prefer-stable: true` in `composer.json` keeps the
+  ## other packages stable.
+  run ddev composer config minimum-stability dev
+  assert_success
+  run ddev composer require "drush/drush:^14@dev"
   assert_success
   run ddev drush site:install --account-name=admin --account-pass=admin -y
   assert_success
@@ -161,7 +169,8 @@ teardown() {
   assert_success
   run ddev restart
   assert_success
-  run ddev exec "curl -s https://web/ | grep Welcome"
+  ## Drupal 12 defaults to `/admin/welcome` so we'll confirm we get a "denied" error
+  run ddev exec "curl -s https://web/ | grep 'Access denied'"
   assert_success
   validate_tinker
 }
