@@ -158,6 +158,7 @@ teardown() {
   ## Drupal 12. It needs `minimum-stability: dev`, and `prefer-stable: true` in `composer.json` keeps the
   ## other packages stable.
   run ddev composer config minimum-stability dev
+  assert_success
   run ddev composer require "drush/drush:^14@dev"
   assert_success
   run ddev drush site:install --account-name=admin --account-pass=admin -y
