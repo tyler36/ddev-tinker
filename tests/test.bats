@@ -169,7 +169,8 @@ teardown() {
   assert_success
   run ddev restart
   assert_success
-  run ddev exec "curl -s https://web/ | grep Welcome"
+  ## Drupal 12 defaults to `/admin/welcome` so we'll confirm we get a "denied" error
+  run ddev exec "curl -s https://web/ | grep 'Access denied'"
   assert_success
   validate_tinker
 }
